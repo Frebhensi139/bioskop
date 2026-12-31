@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>NataBioskop</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- PERINGATAN PUTAR LAYAR (Khusus Mobile Portrait) -->
+      <div id="rotate-warning" class="rotate-warning hidden">
+        <div class="rotate-card">
+          <div class="rotate-icon">↻</div>
+          <h2>Putar Layar ke Landscape</h2>
+          <p>
+            Putar HP Anda ke posisi mendatar (landscape) agar tampilan bioskop pas 1 layar penuh dan kontrol nyaman.
+          </p>
+          <button id="btn-force-fullscreen" class="btn primary" type="button">
+            Layar Penuh &amp; Putar Otomatis
+          </button>
+        </div>
+      </div>
+
+      <!-- PRE-GAME LOBBY -->
+      <div id="pregame-lobby" class="overlay">
+        <div class="lobby-card">
+          <div class="brand">
+            <div class="brand-row">
+              <span class="brand-badge">3D MULTIPLAYER</span>
+              <button id="btn-lobby-fullscreen" class="btn-ghost" type="button">⛶ Layar Penuh</button>
+            </div>
+            <h1>Lumière Cinema</h1>
+            <p class="subtitle">Pilih nama, warna karakter, lalu buat atau gabung ke room bioskop.</p>
+          </div>
+
+          <div class="lobby-top-fields">
+            <div class="form-row">
+              <label for="player-name">Nama Pemain</label>
+              <input id="player-name" type="text" maxlength="18" placeholder="Misal: Raka" />
+            </div>
+
+            <div class="form-row">
+              <label>Warna Jaket</label>
+              <div id="color-picker" class="color-picker">
+                <button type="button" class="color-dot active" data-color="#3b82f6" style="background:#3b82f6"></button>
+                <button type="button" class="color-dot" data-color="#ef4444" style="background:#ef4444"></button>
+                <button type="button" class="color-dot" data-color="#10b981" style="background:#10b981"></button>
+                <button type="button" class="color-dot" data-color="#f59e0b" style="background:#f59e0b"></button>
+                <button type="button" class="color-dot" data-color="#a855f7" style="background:#a855f7"></button>
+                <button type="button" class="color-dot" data-color="#ec4899" style="background:#ec4899"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lobby-grid">
+            <div class="lobby-panel">
+              <h3>Buat Room Baru</h3>
+              <input id="room-name" type="text" maxlength="28" placeholder="Nama room (opsional)" />
+              <button id="btn-create-room" class="btn primary" type="button">Buat &amp; Masuk</button>
+            </div>
+            <div class="lobby-panel">
+              <h3>Gabung Kode Room</h3>
+              <input id="room-code" type="text" maxlength="5" placeholder="Contoh: CIN42" />
+              <button id="btn-join-code" class="btn secondary" type="button">Gabung</button>
+            </div>
+          </div>
+
+          <div class="room-list-section">
+            <div class="room-list-header">
+              <h3>Room Aktif</h3>
+              <button id="btn-refresh-rooms" class="btn-ghost" type="button">Muat Ulang</button>
+            </div>
+            <div id="room-list" class="room-list">
+              <div class="empty-state">Belum ada room aktif. Buat room baru untuk mulai!</div>
+            </div>
+          </div>
+
+          <div class="movie-upload-section">
+            <div class="movie-upload-header">
+              <h3>Muat Film Studio (Opsional)</h3>
+              <select id="movie-target-studio" class="movie-select">
+                <option value="screen_studio_1">Studio 1</option>
+                <option value="screen_studio_2">Studio 2</option>
+              </select>
+            </div>
+            <div class="movie-upload-grid">
+              <div class="movie-option-box">
+                <label for="movie-drive-url">1. Link Google Drive / MP4</label>
+                <div class="movie-link-row">
+                  <input id="movie-drive-url" type="url" placeholder="Tempel link Drive atau .mp4 langsung..." />
+                  <button id="btn-apply-movie-link" class="btn secondary" type="button">Pasang</button>
+                </div>
+              </div>
+              <div class="movie-option-box">
+                <label for="movie-file-input">2. Pilih File Langsung (.mp4)</label>
+                <label for="movie-file-input" class="btn primary file-btn-label">Pilih File Video</label>
+                <input id="movie-file-input" type="file" accept="video/mp4,video/webm,video/*" hidden />
+              </div>
+            </div>
+            <div id="movie-upload-status" class="movie-status-text">Belum ada film kustom dipilih (pakai film bawaan).</div>
+          </div>
+
+          <div id="lobby-status" class="status-text">Menghubungkan ke server...</div>
+        </div>
+      </div>
+
+      <!-- IN-GAME HUD (Ringkas & Bersih untuk Mobile & Desktop) -->
+      <div id="hud" class="hidden">
+        <div id="crosshair"></div>
+
+        <!-- Bar info atas kiri (ringkas) -->
+        <div class="hud-top-left">
+          <div class="pill">Room: <strong id="hud-room-code">-</strong></div>
+          <div class="pill pill-desktop-only">Area: <strong id="hud-area">Lobi</strong></div>
+          <div class="pill">Tiket: <strong id="hud-ticket">Belum</strong></div>
+          <div class="pill">Item: <strong id="hud-item">Kosong</strong></div>
+        </div>
+
+        <!-- Bar tombol kanan atas (hanya 3 tombol ringkas!) -->
+        <div class="hud-top-right">
+          <button id="btn-toggle-inventory" class="btn-hud" type="button">Tas</button>
+          <button id="btn-toggle-players" class="btn-hud" type="button">Pemain (<span id="hud-player-count">1</span>)</button>
+          <button id="btn-toggle-chat" class="btn-hud" type="button">Chat</button>
+          <button id="btn-toggle-settings" class="btn-hud" type="button" title="Pengaturan">⚙</button>
+        </div>
+
+
+        <!-- MODAL LOKET TIKET (Pilih Studio, Jumlah 1-4, & Nama Pemilik) -->
+        <div id="ticket-modal" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h3>Loket Pembelian Tiket</h3>
+              <button id="btn-close-ticket" class="btn-close" type="button">✕</button>
+            </div>
+            <div class="form-row">
+              <label>Pilih Studio</label>
+              <div class="studio-choices">
+                <button type="button" class="studio-btn active" data-studio="studio_1">
+                  <strong>Studio 1</strong><br /><small>Na Willa</small>
+                </button>
+                <button type="button" class="studio-btn" data-studio="studio_2">
+                  <strong>Studio 2</strong><br /><small>Last Christmas</small>
+                </button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Jumlah Tiket</label>
+              <div class="qty-row">
+                <button type="button" class="qty-btn active" data-qty="1">1</button>
+                <button type="button" class="qty-btn" data-qty="2">2</button>
+                <button type="button" class="qty-btn" data-qty="3">3</button>
+                <button type="button" class="qty-btn" data-qty="4">4</button>
+              </div>
+            </div>
+            <div id="ticket-owners-container" class="owners-list"></div>
+            <button id="btn-confirm-buy-ticket" class="btn primary" style="width:100%;margin-top:8px;" type="button">
+              Beli Tiket Sekarang
+            </button>
+          </div>
+        </div>
+
+        <!-- MODAL INVENTORY (2 Tangan + Gift Tiket ke Teman) -->
+        <div id="inventory-modal" class="modal-backdrop hidden">
+          <div class="modal-card">
+            <div class="modal-header">
+              <h3>Tas / Inventory</h3>
+              <button id="btn-close-inventory" class="btn-close" type="button">✕</button>
+            </div>
+            <div class="hands-bar">
+              <div class="hand-slot">
+                <span>Tangan Kiri (Tiket):</span>
+                <strong id="inv-left-label">Kosong</strong>
+                <button id="btn-clear-left" class="btn-mini" type="button">Simpan</button>
+              </div>
+              <div class="hand-slot">
+                <span>Tangan Kanan (Snack):</span>
+                <strong id="inv-right-label">Kosong</strong>
+                <button id="btn-clear-right" class="btn-mini" type="button">Simpan</button>
+              </div>
+            </div>
+
+            <div class="inv-section">
+              <h4>Tiket Bioskop</h4>
+              <div id="inv-tickets-list" class="inv-list"></div>
+            </div>
+
+            <div class="inv-section">
+              <h4>Popcorn &amp; Minuman</h4>
+              <div id="inv-snacks-list" class="inv-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Menu Pengaturan (Grafik, Layar Penuh, Keluar Room) -->
+        <div id="settings-panel" class="side-panel settings-panel hidden">
+          <h4>Pengaturan</h4>
+          <button id="btn-graphics" class="btn-setting" type="button">Grafik: Sedang</button>
+          <button id="btn-fullscreen" class="btn-setting" type="button">⛶ Layar Penuh</button>
+          <button id="btn-leave-room" class="btn-setting danger" type="button">Keluar Room</button>
+        </div>
+
+        <!-- Daftar Pemain -->
+        <div id="players-panel" class="side-panel hidden">
+          <h4>Pemain di Bioskop</h4>
+          <ul id="players-list"></ul>
+        </div>
+
+        <!-- Panel Chat In-Game -->
+        <div id="chat-panel" class="chat-panel hidden">
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" maxlength="180" placeholder="Tulis pesan..." />
+            <button type="submit">Kirim</button>
+          </form>
+        </div>
+
+        <!-- Tombol Interaksi Kontekstual ala Roblox -->
+        <button id="interact-prompt" class="interact-prompt hidden" type="button">
+          <span class="key-badge">E</span>
+          <span id="interact-text">Berinteraksi</span>
+        </button>
+
+        <button id="btn-consume" class="btn-action consume-btn hidden" type="button">Makan</button>
+        <div id="toast" class="toast hidden"></div>
+
+        <div id="desktop-hint" class="desktop-hint">
+          Klik layar untuk kontrol mouse &bull; <b>WASD</b> Jalan &bull; <b>E</b> Interaksi &bull; <b>F</b> Berdiri/Lepas &bull; <b>C</b> Makan/Minum &bull; <b>T</b> Chat
+        </div>
+
+        <!-- KONTROL MOBILE (Joystick + Tombol Interaksi) -->
+        <div id="mobile-controls" class="mobile-controls">
+          <div class="left-touch-cluster">
+            <div id="joystick-zone" class="joystick-zone">
+              <div id="joystick-base" class="joystick-base">
+                <div id="joystick-knob" class="joystick-knob"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="look-zone" class="look-zone"></div>
+
+          <div class="mobile-actions">
+            <button id="btn-mobile-action" class="btn-action" type="button">Interak</button>
+            <button id="btn-mobile-stand" class="btn-action alt" type="button">Lepas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

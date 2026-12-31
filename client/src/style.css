@@ -1,0 +1,997 @@
+:root {
+  --bg: #0b0d14;
+  --panel: rgba(16, 20, 32, 0.9);
+  --border: rgba(255, 255, 255, 0.14);
+  --gold: #f5b942;
+  --accent: #e11d48;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  touch-action: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* PERINGATAN PUTAR LAYAR (MOBILE PORTRAIT) */
+.rotate-warning {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 9, 15, 0.97);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 999;
+  text-align: center;
+}
+
+.rotate-card {
+  max-width: 340px;
+  background: var(--panel);
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  border-radius: 18px;
+  padding: 24px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+}
+
+.rotate-icon {
+  font-size: 52px;
+  color: var(--gold);
+  margin-bottom: 10px;
+  animation: spinSlow 2.6s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(90deg); }
+}
+
+.rotate-card h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.rotate-card p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+/* PRE-GAME LOBBY */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at top, rgba(225, 29, 72, 0.22), rgba(7, 9, 15, 0.9));
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 50;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.lobby-card {
+  width: 100%;
+  max-width: 620px;
+  max-height: 94dvh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.brand-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 185, 66, 0.16);
+  color: var(--gold);
+  border: 1px solid rgba(245, 185, 66, 0.4);
+}
+
+.brand h1 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 2px;
+  margin-bottom: 14px;
+}
+
+.lobby-top-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.form-row {
+  margin-bottom: 8px;
+}
+
+.form-row label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+}
+
+input[type="text"]:focus {
+  border-color: var(--gold);
+}
+
+.color-picker {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+
+.color-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.color-dot.active {
+  border-color: #fff;
+  transform: scale(1.16);
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.lobby-panel {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lobby-panel h3,
+.room-list-header h3 {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  color: #fff;
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, #e11d48, #be123c);
+}
+
+.btn.secondary {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--gold);
+  border: 1px solid rgba(245, 185, 66, 0.4);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.room-list-section {
+  margin-top: 12px;
+}
+
+.room-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.room-list {
+  max-height: 120px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.room-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.room-item small {
+  color: var(--muted);
+}
+
+.empty-state {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  padding: 12px 6px;
+}
+
+.status-text {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--gold);
+  text-align: center;
+}
+
+/* HUD IN-GAME */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+
+#crosshair {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+.hud-top-left,
+.hud-top-right {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.hud-top-left {
+  left: max(10px, env(safe-area-inset-left));
+  max-width: 55vw;
+}
+
+.hud-top-right {
+  right: max(10px, env(safe-area-inset-right));
+}
+
+.pill {
+  background: rgba(12, 16, 28, 0.78);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.btn-hud {
+  background: rgba(12, 16, 28, 0.84);
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-hud.danger {
+  background: rgba(190, 18, 60, 0.88);
+}
+
+.side-panel {
+  position: fixed;
+  top: 48px;
+  right: 10px;
+  width: 210px;
+  max-height: 55vh;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  pointer-events: auto;
+}
+
+.side-panel h4 {
+  font-size: 12px;
+  margin-bottom: 6px;
+  color: var(--gold);
+}
+
+.side-panel ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.player-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.chat-panel {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 48px;
+  width: min(320px, 60vw);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  pointer-events: auto;
+  z-index: 30;
+}
+
+.chat-messages {
+  max-height: 110px;
+  overflow-y: auto;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.chat-msg.system {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.chat-form {
+  display: flex;
+  gap: 6px;
+}
+
+.chat-form button {
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* TOMBOL INTERAKSI KONTEKSTUAL ALA ROBLOX (Dapat ditekan langsung!) */
+.interact-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 20%;
+  transform: translateX(-50%);
+  background: rgba(12, 16, 28, 0.92);
+  color: #fff;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  transition: transform 0.12s ease;
+}
+
+.interact-prompt:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+.key-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--gold);
+  color: #111;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.toast {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(245, 185, 66, 0.96);
+  color: #111827;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  z-index: 35;
+  white-space: nowrap;
+}
+
+.desktop-hint {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: rgba(248, 250, 252, 0.8);
+  background: rgba(10, 14, 24, 0.68);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 14px;
+  white-space: nowrap;
+}
+
+/* MOBILE CONTROLS ALA ROBLOX */
+.mobile-controls {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.left-touch-cluster {
+  position: fixed;
+  left: max(36px, calc(env(safe-area-inset-left) + 28px));
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.btn-forward {
+  pointer-events: auto;
+  touch-action: none;
+  width: 68px;
+  height: 44px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  font-weight: 800;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.05;
+}
+
+.btn-forward.active {
+  background: rgba(245, 185, 66, 0.88);
+  color: #111;
+}
+
+.joystick-zone {
+  width: 112px;
+  height: 112px;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joystick-base {
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2px solid rgba(255, 255, 255, 0.32);
+  position: relative;
+}
+
+.joystick-knob {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(245, 185, 66, 0.9);
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.look-zone {
+  position: fixed;
+  right: 0;
+  top: 52px;
+  width: 55%;
+  height: calc(100% - 140px);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.mobile-actions {
+  position: fixed;
+  right: max(34px, calc(env(safe-area-inset-right) + 26px));
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 18px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.btn-action {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(225, 29, 72, 0.9);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  touch-action: manipulation;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.btn-action.ready {
+  background: linear-gradient(135deg, #f59e0b, #e11d48);
+  border-color: #fde68a;
+  box-shadow: 0 0 18px rgba(245, 185, 66, 0.7);
+}
+
+.btn-action.alt {
+  width: 68px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  font-size: 11px;
+}
+
+/* Aktifkan kontrol mobile pada perangkat sentuh atau layar pendek/kecil */
+@media (hover: none) and (pointer: coarse), (max-width: 900px) and (max-height: 540px), (max-width: 768px) {
+  .mobile-controls {
+    display: block;
+  }
+  .desktop-hint {
+    display: none;
+  }
+}
+
+/* Mode landscape layar HP agar lobby & HUD muat rapi 1 layar penuh */
+@media (max-height: 500px) {
+  .lobby-card {
+    padding: 12px 16px;
+  }
+  .brand h1 {
+    font-size: 20px;
+  }
+  .subtitle {
+    display: none;
+  }
+  .room-list {
+    max-height: 70px;
+  }
+  .interact-prompt {
+    bottom: 14%;
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lobby-top-fields,
+  .lobby-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* MENU PENGATURAN & HUD HP RINGKAS */
+.settings-panel {
+  width: 196px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  z-index: 40;
+}
+
+.btn-setting {
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-setting.danger {
+  background: rgba(190, 18, 60, 0.88);
+  border-color: rgba(244, 63, 94, 0.5);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .pill-desktop-only {
+    display: none;
+  }
+  .hud-top-left {
+    max-width: 58vw;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .hud-top-right {
+    flex-wrap: nowrap;
+  }
+  .pill {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
+  .btn-hud {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+}
+
+/* MODAL LOKET TIKET & INVENTORY */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 16, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  pointer-events: auto;
+  z-index: 80;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: rgba(16, 20, 32, 0.96);
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  color: var(--gold);
+}
+
+.btn-close {
+  background: transparent;
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.studio-choices,
+.qty-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.qty-row {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.studio-btn,
+.qty-btn {
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.studio-btn.active,
+.qty-btn.active {
+  border-color: var(--gold);
+  background: rgba(245, 185, 66, 0.22);
+}
+
+.owners-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hands-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.hand-slot {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inv-section {
+  margin-top: 10px;
+}
+
+.inv-section h4 {
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.inv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-item {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.inv-actions select {
+  background: #1e293b;
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-size: 11px;
+}
+
+.btn-mini {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 7px;
+  background: rgba(37, 99, 235, 0.85);
+  color: #fff;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-mini.gold {
+  background: rgba(217, 119, 6, 0.9);
+}
+
+.consume-btn {
+  display: none;
+  position: fixed;
+  right: max(34px, calc(env(safe-area-inset-right) + 26px));
+  bottom: max(150px, calc(env(safe-area-inset-bottom) + 142px));
+  width: 84px;
+  height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: 2px solid #a7f3d0;
+  font-size: 12px;
+  pointer-events: auto;
+  z-index: 25;
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 900px) and (max-height: 540px), (max-width: 768px) {
+  .consume-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+
+/* --- SECTION MUAT FILM DI BAWAH LOBBY --- */
+.movie-upload-section {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(245, 185, 66, 0.28);
+}
+.movie-upload-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.movie-upload-header h3 {
+  margin: 0;
+  font-size: 13px;
+  color: #fde68a;
+}
+.movie-select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.movie-upload-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 10px;
+}
+.movie-option-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.movie-option-box label {
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.movie-link-row {
+  display: flex;
+  gap: 6px;
+}
+.movie-link-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(2, 6, 23, 0.65);
+  color: #f8fafc;
+  font-size: 12px;
+}
+.movie-link-row .btn {
+  padding: 8px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.file-btn-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #0f172a;
+  font-weight: 700;
+}
+.movie-status-text {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+@media (max-width: 640px) {
+  .movie-upload-grid {
+    grid-template-columns: 1fr;
+  }
+}
