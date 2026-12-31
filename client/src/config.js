@@ -29,7 +29,7 @@ export const GAME_CONFIG = {
 export const SFX_CONFIG = {
   // GANTI DI SINI jika nama file berbeda:
   drinkUrl: "/asset/sound/drinking-slurping.mp3", // suara minum (myinstants drinking-slurping)
-  eatUrl: "/asset/sound/Pop corn eating sound effect [a23chLulUp4].mp3", // suara makan (dipotong otomatis sesuai consumeDurationMs)
+  eatUrl: "/asset/sound/Popcorneatingsoundeffect[a23chLulUp4].mp3", // suara makan (dipotong otomatis sesuai consumeDurationMs)
 };
 
 /**
@@ -66,7 +66,7 @@ export const POSTER_ITEMS = [
     bgTop: "#1e1b4b",
     bgBottom: "#9f1239",
     ratio: 2 / 3,
-    imageUrl: "/asset/gambar/Gemini_Generated_Image (2).jpeg", // GANTI DI SINI: "/assets/posters/senja.jpg"
+    imageUrl: "/asset/gambar/Gemini_Generated_Image(2).jpeg", // GANTI DI SINI: "/assets/posters/senja.jpg"
   },
   {
     id: "poster_orbit",
@@ -76,7 +76,7 @@ export const POSTER_ITEMS = [
     bgTop: "#082f49",
     bgBottom: "#0f172a",
     ratio: 2 / 3,
-    imageUrl: "/asset/gambar/Gemini_Generated_Image (1).jpeg", // GANTI DI SINI: "/assets/posters/orbit.jpg"
+    imageUrl: "/asset/gambar/Gemini_Generated_Image(1).jpeg", // GANTI DI SINI: "/assets/posters/orbit.jpg"
   },
   {
     id: "poster_kopi",
@@ -86,7 +86,7 @@ export const POSTER_ITEMS = [
     bgTop: "#451a03",
     bgBottom: "#1c1917",
     ratio: 2 / 3,
-    imageUrl: "/asset/gambar/Gemini_Generated_Image (7).jpeg", // GANTI DI SINI: "/assets/posters/kopi.jpg"
+    imageUrl: "/asset/gambar/Gemini_Generated_Image(7).jpeg", // GANTI DI SINI: "/assets/posters/kopi.jpg"
   },
   {
     id: "poster_nada",
@@ -96,7 +96,7 @@ export const POSTER_ITEMS = [
     bgTop: "#2e1065",
     bgBottom: "#09090b",
     ratio: 2 / 3,
-    imageUrl: "/asset/gambar/Gemini_Generated_Image (3).jpeg", // GANTI DI SINI: "/assets/posters/nada.jpg"
+    imageUrl: "/asset/gambar/Gemini_Generated_Image(3).jpeg", // GANTI DI SINI: "/assets/posters/nada.jpg"
   },
 ];
 
@@ -108,5 +108,5 @@ export const BANNER_ITEM = {
   bgTop: "#1f1024",
   bgBottom: "#090d16",
   ratio: 16 / 5,
-  imageUrl: "/asset/gambar/Gemini_Generated_Image (6).jpeg", // GANTI DI SINI: "/assets/posters/banner-lobi.jpg"
+  imageUrl: "/asset/gambar/Gemini_Generated_Image(6).jpeg", // GANTI DI SINI: "/assets/posters/banner-lobi.jpg"
 };
